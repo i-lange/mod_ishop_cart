@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mod_ishop_cart",
+  "version": "1.0.0",
+  "description": "mod_ishop_cart Assets",
+  "license": "GNU General Public License version 2 or later",
+  "assets": [
+    {
+      "name": "mod_ishop_cart.front",
+      "type": "style",
+      "uri": "mod_ishop_cart/front.css"
+    },
+    {
+      "name": "mod_ishop_cart.front",
+      "type": "script",
+      "uri": "mod_ishop_cart/front.js",
+      "dependencies": ["core"],
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}
