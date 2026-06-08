@@ -95,8 +95,6 @@
 - `mod_ishop_cart.xml` - Joomla manifest version, которую видит установщик и механизм обновлений Joomla.
 - `media/joomla.asset.json` - version asset-деклараций для Web Asset Manager и контроля согласованности установленных assets.
 
-В текущем репозитории Joomla-манифест называется `mod_ishop_cart.xml`. Если в задаче или внешней документации встречается имя `ishop.xml`, сначала проверьте фактическое имя файла в этом модуле и не оставляйте расхождение между package version, Joomla manifest version и asset version.
-
 ## Проверка перед сдачей
 
 Минимальный набор:
