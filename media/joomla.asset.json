@@ -16,6 +16,7 @@
       "uri": "mod_ishop_cart/front.js",
       "dependencies": ["core"],
       "attributes": {
+        "type": "module",
         "defer": true
       }
     }

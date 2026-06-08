@@ -21,14 +21,14 @@ class Mod_Ishop_cartInstallerScript extends InstallerScript
      * @var string
      * @since 1.0.0
      */
-    protected $minimumPhp = '7.2';
+    protected $minimumPhp = '8.3';
 
     /**
      * Минимальная версия Joomla, необходимая для установки модуля
      * @var string
      * @since 1.0.0
      */
-    protected $minimumJoomla = '4.2.0';
+    protected $minimumJoomla = '6.0.0';
 
     /**
      * Список файлов, которые необходимо удалить
