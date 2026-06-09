@@ -1,114 +1,74 @@
 # AGENTS.md
 
-## Назначение проекта
+## Проект
 
-`mod_ishop_cart` - устанавливаемое site-расширение, модуль для CMS Joomla 6. Модуль показывает пользователю текущее состояние корзины интернет-магазина: ссылку на корзину, количество товаров и, при включенном параметре, кнопку очистки.
+`mod_ishop_cart` - site-модуль корзины для Joomla 6 и набора расширений iShop. Он показывает ссылку на корзину, количество товаров и, если включено, кнопку очистки. Это не самостоятельный магазин: код рассчитан на Joomla application context и установленный `com_ishop`.
 
-Это не самостоятельный магазин и не полный сайт Joomla. Модуль работает как часть набора расширений iShop и рассчитан на установку в Joomla application context.
+Production-сайт для ручной проверки: `C:\OSPanel\home\magazin-gefest-new.local\`, фронтенд https://magazin-gefest-new.local, админка https://magazin-gefest-new.local/administrator/.
 
-## Связанные проекты и расширения
+## Внешние Контракты
 
-Данный модуль разрабатывается для интернет-магазина на Joomla. Собранный production-ready проект это `magazin-gefest-new.local`, он доступен:
+- Главная зависимость: `com_ishop` (`C:\OSPanel\home\com_ishop\`). Dispatcher bootstraps компонент, создает site-модель `Cart`, получает количество через `getCount()`, layout строит ссылку через `Ilange\Component\Ishop\Site\Helper\RouteHelper::getCartRoute()`.
+- Не меняйте без синхронной проверки соседних расширений: имя `com_ishop`, модель `Cart`, `getCount()`, `RouteHelper`, маршруты корзины, структуру данных корзины, AJAX/POST-сценарии.
+- Связанные расширения: `com_ishopintegro`, `mod_ishop_compare`, `mod_ishop_filter`, `mod_ishop_zone`, `plg_ishopfinder`, `plg_ishopintegrocron`, `tpl_itheme`, `plg_ithemecsscompiler`.
+- UX, Bootstrap-разметка, asset naming и состояния должны быть совместимы с `tpl_itheme`; при общих паттернах сверяйтесь с соседними модулями.
 
-- в окружении Windows: `C:\OSPanel\home\magazin-gefest-new.local\`
-- в окружении WSL: `/mnt/c/OSPanel/home/magazin-gefest-new.local`
-- панель администратора: https://magazin-gefest-new.local/administrator/
-- фронтенд сайта: https://magazin-gefest-new.local
+## Структура
 
-Расширения, которые работают вместе в рамках `magazin-gefest-new.local`:
+- Manifest: `mod_ishop_cart.xml`, `type="module"`, `client="site"`, `method="upgrade"`.
+- Namespace: `Ilange\Module\Ishopcart`; provider `services/provider.php`; dispatcher `src/Dispatcher/Dispatcher.php`; layout `tmpl/default.php`; install script `script.php`.
+- JS source: `media/js/front.js`; build artifacts: `front.min.js`, `front.min.js.gz`.
+- JS contract: экспорт `initIshopCart(root = globalThis.document, JoomlaApi = globalThis.Joomla)`, публикация `globalThis.IshopCart`, без автоинициализации и DOM/сетевых сайд-эффектов при импорте.
+- JS hooks: `data-ishop-cart`, `data-ishop-cart-clear`, `data-ishop-cart-target`, `data-ishop-cart-count`, `data-ishop-cart-count-text`.
+- SCSS source: `media/scss/front.scss`; build artifacts: `media/css/front.css`, `front.min.css`, `front.min.css.gz`.
+- Web Asset Manager: `media/joomla.asset.json`, asset name `mod_ishop_cart.front` для style и script; script `type="module"`, `defer`, dependency `core`.
+- Package zip: `pack.mjs` создает `mod_ishop_cart-{package.json version}.zip`; packaging-тест ожидает исходные SCSS в `media/scss`.
+- Tests: PHP `phpunit.xml`, `tests/php/{Unit,Layout,Contract}`, stubs/support в `tests/php`; JS `vitest.config.mts`, `tests/js/*.test.js`; helpers `tests/tools/*.mjs`.
 
-- `com_ishop` (`C:\OSPanel\home\com_ishop\`) - основной компонент интернет-магазина. `mod_ishop_cart` напрямую зависит от него: в dispatcher модуль bootstraps `com_ishop`, создает site-модель `Cart` и получает количество товаров через `getCount()`, а шаблон строит ссылку на корзину через `Ilange\Component\Ishop\Site\Helper\RouteHelper::getCartRoute()`.
-- `com_ishopintegro` (`C:\OSPanel\home\com_ishopintegro\`) - компонент интеграций `com_ishop` со сторонними сервисами и обменом данными.
-- `mod_ishop_cart` (`C:\OSPanel\home\mod_ishop_cart\`) - текущий модуль состояния корзины.
-- `mod_ishop_compare` (`C:\OSPanel\home\mod_ishop_compare\`) - модуль сравнения товаров. При изменении общих UX-паттернов, asset naming или подхода к AJAX/состоянию сверяйте поведение с cart-модулем.
-- `mod_ishop_filter` (`C:\OSPanel\home\mod_ishop_filter\`) - модуль фильтрации товаров в категории.
-- `mod_ishop_zone` (`C:\OSPanel\home\mod_ishop_zone\`) - модуль выбора зоны доставки или местоположения пользователя; может влиять на сценарии корзины, доставки и checkout.
-- `plg_ishopfinder` (`C:\OSPanel\home\plg_ishopfinder\`) - плагин индексации товаров в штатный поиск Joomla.
-- `plg_ishopintegrocron` (`C:\OSPanel\home\plg_ishopintegrocron\`) - плагин запуска методов `com_ishopintegro` из планировщика задач Joomla.
-- `tpl_itheme` (`C:\OSPanel\home\tpl_itheme\`) - шаблон клиентской части сайта. Разметка, классы, состояния focus/hover и визуальная плотность модуля должны быть совместимы с этим шаблоном.
-- `plg_ithemecsscompiler` (`C:\OSPanel\home\plg_ithemecsscompiler\`) - плагин, который добавляет в `tpl_itheme` компиляцию стилей из административной панели Joomla.
+## Стек
 
-При внесении изменений учитывайте, что расширения дополняют друг друга. Особенно осторожно меняйте контракты с `com_ishop`: имя компонента, имя модели `Cart`, метод `getCount()`, helper `RouteHelper`, маршруты корзины, структуру данных корзины и AJAX/POST-сценарии. Если меняется один из этих контрактов, синхронно проверьте и при необходимости обновите связанный код в соседних расширениях.
-
-## Текущее устройство модуля
-
-- Joomla-манифест: `mod_ishop_cart.xml`, `type="module"`, `client="site"`, `method="upgrade"`.
-- Namespace модуля: `Ilange\Module\Ishopcart`, исходники в `src`.
-- Service provider: `services/provider.php`.
-- Dispatcher: `src/Dispatcher/Dispatcher.php`.
-- Layout по умолчанию: `tmpl/default.php`.
-- Исходный JS entrypoint: `media/js/front.js`; собранные файлы: `media/js/front.min.js` и `media/js/front.min.js.gz`.
-- Исходный SCSS entrypoint: `media/scss/front.scss`; собранные файлы: `media/css/front.css`, `media/css/front.min.css`, `media/css/front.min.css.gz`.
-- Web Asset Manager declaration: `media/joomla.asset.json`; текущие asset names: `mod_ishop_cart.front` для style и script.
-- Установочный архив формирует `pack.mjs` с именем `mod_ishop_cart-{version}.zip` из версии `package.json`.
-
-## Официальный контекст Joomla 6
-
-При изменениях сверяйтесь с официальной документацией Joomla, особенно:
-
-- Getting Started: https://manual.joomla.org/docs/get-started/
-- Technical Requirements: https://manual.joomla.org/docs/get-started/technical-requirements/
-- Module Development Tutorial: https://manual.joomla.org/docs/building-extensions/modules/module-development-tutorial/
-- Web Asset Manager: https://manual.joomla.org/docs/general-concepts/web-asset-manager/
-
-## Стек и окружение
-
-- Joomla CMS 6.x, install/upgrade через Joomla manifest `method="upgrade"`.
-- PHP 8.3+; для Joomla 6.x ориентируйтесь на актуальные требования официальной документации.
-- Bootstrap 5.3 для HTML-разметки на клиентской части.
-- Фронтенд-ассеты собираются через Vite 8, Sass и Lightning CSS.
-- Node.js `>=24.0.0`, npm `>=11.8.0`, pnpm `>=10.3.0` согласно `package.json`.
+- Joomla CMS 6.x, PHP 8.3+, Bootstrap 5.3.
+- Composer dev-зависимость: PHPUnit 12.5; держите `composer.json` и `composer.lock` синхронными.
+- Frontend build: Node.js `>=24.0.0`, npm `>=11.8.0`, pnpm `>=10.3.0`, Vite 8, Sass, Lightning CSS.
+- JS tests: Vitest 4.x, `happy-dom`, coverage provider `v8`.
+- Для вопросов по Joomla, Bootstrap, Vite, Vitest, PHPUnit и другим библиотекам/CLI/API используйте Context7 MCP, начиная с `resolve-library-id`, затем `query-docs`.
 
 ## Команды
 
-- `pnpm install` - установить JS-зависимости по `pnpm-lock.yaml`.
-- `pnpm build` - полная сборка CSS и JS через `build.mjs`.
-- `pnpm build:css` - собрать `media/css/*.css`, `*.min.css`, `*.min.css.gz`.
-- `pnpm build:js` - собрать `media/js/*.min.js`, `*.min.js.gz`.
-- `pnpm watch:css` - наблюдать CSS-сборку через `vite.config.css.mts`.
-- `pnpm watch:js` - наблюдать JS-сборку через `vite.config.js.mts`.
-- `pnpm test` - сейчас заглушка `No automated tests yet`.
-- `pnpm zip` - выполнить `pnpm build` и создать установочный архив `mod_ishop_cart-{version}.zip`.
+- `pnpm install` - JS-зависимости.
+- `php C:\OSPanel\data\PHP-8.3\default\composer\composer.phar install` - PHP dev-зависимости в OSPanel.
+- `$env:PHP_BIN='C:\OSPanel\modules\PHP-8.3\PHP\php.exe'; pnpm test:php` - явный PHP binary.
+- `pnpm build`, `pnpm build:css`, `pnpm build:js` - сборка assets.
+- `pnpm watch:css`, `pnpm watch:js` - watch-сборка.
+- `pnpm test` - PHP, JS, build и zip checks.
+- `pnpm test:php`, `pnpm test:js`, `pnpm test:build`, `pnpm test:zip` - отдельные suites.
+- `pnpm test:coverage` - PHP и JS coverage gates.
+- `pnpm zip` - build и установочный архив.
 
-## Правила внесения изменений
+## Правила Изменений
 
-- Сначала меняйте исходники: SCSS в `media/scss`, обычные JS entrypoints в `media/js`, PHP layout в `tmpl`, dispatcher в `src`, сервисы в `services`. Не правьте вручную `.min.css`, `.min.js`, `.gz`, если изменение должно генерироваться сборкой.
-- После изменения SCSS/JS запускайте соответствующую сборку и включайте сгенерированные assets, если проект ожидает готовый installable module.
-- `vite.config.css.mts` использует `emptyOutDir: true` для `media/css`; не держите там ручные файлы, которые не должны удаляться сборкой.
-- `vite.config.js.mts` использует `emptyOutDir: false` для `media/js`; исходные entrypoints и собранные `.min.js` лежат в одной директории.
-- В PHP-файлах сохраняйте `defined('_JEXEC') or die;` или существующий эквивалент, namespaced Joomla API и текущий стиль модуля.
-- Экранируйте вывод: `$this->escape()`, `htmlspecialchars()`, `HTMLHelper::cleanImageURL()`, `Text::_()` и явные приведения типов там, где данные приходят из params/input/model.
-- Формы должны содержать Joomla CSRF token через `HTMLHelper::_('form.token')`; новые POST/AJAX сценарии должны учитывать Joomla token, права доступа и текущие API `com_ishop`.
-- Новые assets регистрируйте в `media/joomla.asset.json` с понятными `name`, `type`, `uri`, `attributes` и `dependencies`.
-- Если добавляете новый JS entrypoint, обновите `JS_ENTRY_FILES` в `vite.config.js.mts` и asset declaration в `media/joomla.asset.json`.
-- Если добавляете новый SCSS entrypoint, обновите `SCSS_ENTRIES` в `vite.config.css.mts` и asset declaration в `media/joomla.asset.json`.
-- Для Bootstrap-разметки используйте классы и data-атрибуты Bootstrap 5.3 (`data-bs-*`), а не устаревшие Bootstrap 4 подходы.
-- Поддерживайте accessibility: `aria-label`, `visually-hidden`, корректные `button`/`a`, возврат фокуса в offcanvas/modal и видимые состояния focus.
-- При добавлении языковых ключей обновляйте обе локали `en-GB` и `ru-RU`, включая `.ini` и при необходимости `.sys.ini`.
-- Не редактируйте `node_modules`.
+- Меняйте source-файлы, а не generated artifacts: SCSS в `media/scss`, JS entrypoints в `media/js`, PHP в `src`, `services`, `tmpl`, `script.php`.
+- После изменений SCSS/JS запускайте соответствующую сборку и включайте generated `.css`, `.min.css`, `.min.js`, `.gz`, если нужен installable module.
+- `vite.config.css.mts`: `emptyOutDir: true` для `media/css`; не храните там ручные файлы. `vite.config.js.mts`: `emptyOutDir: false`; source и build JS лежат вместе.
+- Новые JS entrypoints добавляйте в `JS_ENTRY_FILES` и `media/joomla.asset.json`; новые SCSS entrypoints - в `SCSS_ENTRIES` и asset declaration.
+- В PHP сохраняйте `defined('_JEXEC') or die;`, namespaced Joomla API и текущий стиль. Экранируйте вывод через `$this->escape()`, `htmlspecialchars()`, `HTMLHelper::cleanImageURL()`, `Text::_()` и явные приведения типов.
+- Формы и новые POST/AJAX сценарии должны учитывать Joomla CSRF token (`HTMLHelper::_('form.token')`), права доступа и API `com_ishop`.
+- Bootstrap-разметка должна быть Bootstrap 5.3 (`data-bs-*`, не Bootstrap 4). Поддерживайте accessibility: `aria-label`, `visually-hidden`, корректные `button`/`a`, focus states.
+- При добавлении языковых ключей обновляйте обе локали `en-GB` и `ru-RU`, `.ini` и при необходимости `.sys.ini`.
+- При изменении manifest, языков, `media/joomla.asset.json`, `script.php`, dispatcher, provider или layout обновляйте PHP-тесты.
+- Не ослабляйте coverage thresholds без явной причины. Не редактируйте `node_modules`.
+- Комментарии в новом коде пишите кратко на русском только там, где поведение не очевидно.
 
-## Версии и релизы
+## Версии И Релиз
 
-После изменений, которые должны попасть в устанавливаемый релиз, синхронно обновляйте версию расширения в трех местах:
+Для релизных изменений синхронно обновляйте версию в `package.json`, `mod_ishop_cart.xml`, `media/joomla.asset.json`.
 
-- `package.json` - источник версии для имени архива `mod_ishop_cart-{version}.zip` в `pack.mjs`.
-- `mod_ishop_cart.xml` - Joomla manifest version, которую видит установщик и механизм обновлений Joomla.
-- `media/joomla.asset.json` - version asset-деклараций для Web Asset Manager и контроля согласованности установленных assets.
+Минимальная автоматическая проверка перед сдачей: `pnpm test`, `pnpm build`, `pnpm zip`. Перед релизом дополнительно: `pnpm test:coverage`. Если PHP, Composer, Node.js или pnpm недоступны, явно укажите, какие команды не запускались.
 
-## Проверка перед сдачей
+Ручная проверка: установить zip в Joomla 6 через https://magazin-gefest-new.local/administrator/index.php?option=com_installer&view=install и проверить главную, категорию, карточку товара, корзину, checkout, поиск, логин, 403/404 и offline page. Для корзины дополнительно: пустая корзина, один товар, несколько товаров, ссылка на корзину, параметры `use_css`, `use_js`, `show_text`, `show_count`, `show_btn_clear`.
 
-Минимальный набор:
+## Ограничения
 
-- `pnpm build`
-- `pnpm test`
-- `pnpm zip`
-
-Если Node.js или pnpm недоступны, явно сообщите, что команды не запускались из-за окружения.
-
-Для функциональной проверки установите zip в Joomla 6 по адресу https://magazin-gefest-new.local/administrator/index.php?option=com_installer&view=install и проверьте как минимум главную, категорию, карточку товара, корзину, checkout, поиск, логин, 403/404 и offline page. Для изменений, связанных с корзиной, дополнительно проверьте: пустую корзину, корзину с одним товаром, корзину с несколькими товарами, ссылку на страницу корзины и работу модуля при отключенных параметрах `use_css`, `use_js`, `show_text`, `show_count`, `show_btn_clear`.
-
-## Ограничения и известные состояния
-
-- Это только модуль Joomla, устанавливаемый как расширение. Корневые PHP-файлы нельзя полноценно запускать вне Joomla application context.
-- Модуль зависит от установленного и работоспособного `com_ishop`; без него dispatcher не сможет получить модель корзины и маршрут корзины.
-- Автоматических тестов пока нет; `pnpm test` является заглушкой.
+- Корневые PHP-файлы нельзя полноценно запускать вне Joomla application context.
+- Без установленного и работоспособного `com_ishop` dispatcher не получит модель корзины и маршрут.
+- Автотесты используют stubs/test doubles и не поднимают реальный Joomla installer, Web Asset Manager CMS, БД, `magazin-gefest-new.local` или `com_ishop`.
