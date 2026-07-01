@@ -1,7 +1,10 @@
 import fs from 'node:fs'
+import path from 'node:path'
 import yauzl from 'yauzl'
 import pkg from '../../package.json' with { type: 'json' }
 import { describe, expect, test } from 'vitest'
+
+const zipPath = path.join('build', `mod_ishop_cart-${pkg.version}.zip`)
 
 function readZipEntries(zipPath) {
   // Yauzl читает центральный каталог zip без распаковки архива в рабочую папку.
@@ -28,7 +31,6 @@ function readZipEntries(zipPath) {
 // Эти проверки запускаются после pnpm zip и валидируют installable archive.
 describe('packaging archive', () => {
   test('zip exists and contains required extension files', async () => {
-    const zipPath = `mod_ishop_cart-${pkg.version}.zip`
     expect(fs.existsSync(zipPath)).toBe(true)
     const entries = await readZipEntries(zipPath)
 
@@ -53,7 +55,7 @@ describe('packaging archive', () => {
   })
 
   test('zip excludes development and generated test files', async () => {
-    const entries = await readZipEntries(`mod_ishop_cart-${pkg.version}.zip`)
+    const entries = await readZipEntries(zipPath)
     const forbidden = ['.git/', '.idea/', 'node_modules/', 'vendor/', 'tests/', 'build/']
 
     for (const entry of entries) {
@@ -63,7 +65,7 @@ describe('packaging archive', () => {
   })
 
   test('zip intentionally includes source SCSS', async () => {
-    const entries = await readZipEntries(`mod_ishop_cart-${pkg.version}.zip`)
+    const entries = await readZipEntries(zipPath)
 
     expect(entries).toContain('media/scss/front.scss')
   })

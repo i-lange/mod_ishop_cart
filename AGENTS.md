@@ -22,7 +22,7 @@ Production-сайт для ручной проверки: `C:\OSPanel\home\magaz
 - JS hooks: `data-ishop-cart`, `data-ishop-cart-clear`, `data-ishop-cart-target`, `data-ishop-cart-count`, `data-ishop-cart-count-text`.
 - SCSS source: `media/scss/front.scss`; build artifacts: `media/css/front.css`, `front.min.css`, `front.min.css.gz`.
 - Web Asset Manager: `media/joomla.asset.json`, asset name `mod_ishop_cart.front` для style и script; script `type="module"`, `defer`, dependency `core`.
-- Package zip: `pack.mjs` создает `mod_ishop_cart-{package.json version}.zip`; packaging-тест ожидает исходные SCSS в `media/scss`.
+- Package zip: `pack.mjs` создает `build/mod_ishop_cart-{package.json version}.zip`; packaging-тест ожидает исходные SCSS в `media/scss`.
 - Tests: PHP `phpunit.xml`, `tests/php/{Unit,Layout,Contract}`, stubs/support в `tests/php`; JS `vitest.config.mts`, `tests/js/*.test.js`; helpers `tests/tools/*.mjs`.
 
 ## Стек
